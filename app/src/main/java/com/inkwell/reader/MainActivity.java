@@ -441,8 +441,8 @@ public class MainActivity extends Activity {
         try { factory.setFeature("http://xml.org/sax/features/external-general-entities", false); } catch (Exception ignored) { }
         try { factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false); } catch (Exception ignored) { }
         try { factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false); } catch (Exception ignored) { }
-        try { factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, ""); } catch (Exception ignored) { }
-        try { factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, ""); } catch (Exception ignored) { }
+        try { factory.setAttribute("http://javax.xml.XMLConstants/property/accessExternalDTD", ""); } catch (Exception ignored) { }
+        try { factory.setAttribute("http://javax.xml.XMLConstants/property/accessExternalSchema", ""); } catch (Exception ignored) { }
         DocumentBuilder builder = factory.newDocumentBuilder();
         return builder.parse(file);
     }
@@ -514,7 +514,7 @@ public class MainActivity extends Activity {
             if (!ordered.contains(name)) ordered.add(name);
         }
         try (ZipOutputStream zip = new ZipOutputStream(new BufferedOutputStream(new FileOutputStream(output)))) {
-            zip.setLevel(ZipOutputStream.DEFAULT_COMPRESSION);
+            zip.setLevel(java.util.zip.Deflater.DEFAULT_COMPRESSION);
             for (String name : ordered) {
                 File input = safeChild(workingDir, name);
                 if (!input.isFile()) continue;
