@@ -435,7 +435,10 @@ public class MainActivity extends Activity {
     private Document parseXml(File file) throws Exception {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         factory.setNamespaceAware(true);
-        factory.setXIncludeAware(false);
+        // Android's built-in DocumentBuilderFactory throws UnsupportedOperationException
+        // from setXIncludeAware(), even when passed false. XInclude is not needed for EPUB
+        // container/OPF parsing, so leave this unsupported setter out. External entities and
+        // DTD loading are disabled explicitly below.
         factory.setExpandEntityReferences(false);
         try { factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true); } catch (Exception ignored) { }
         try { factory.setFeature("http://xml.org/sax/features/external-general-entities", false); } catch (Exception ignored) { }
