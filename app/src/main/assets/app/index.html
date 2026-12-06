@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#17191d" />
+  <title>Lumen Reader</title>
+  <link rel="stylesheet" href="/app/style.css" />
+  <link rel="stylesheet" href="/app/vendor/codemirror/codemirror.css" />
+  <link rel="stylesheet" href="/app/vendor/codemirror/theme/dracula.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark"><span></span><span></span><span></span></div>
+        <div class="brand-name">LUMEN <small>READER</small></div>
+      </div>
+      <div class="book-heading">
+        <div id="book-title">Your quiet reading space</div>
+        <div id="book-subtitle">Open an EPUB to begin</div>
+      </div>
+      <div class="top-actions">
+        <button id="open-btn" class="icon-action" title="Open another EPUB" aria-label="Open another EPUB">
+          <svg viewBox="0 0 24 24"><path d="M3.5 7.5h6l2 2h9v9.5h-17z"/><path d="M3.5 7.5v-2h7l2 2"/></svg>
+        </button>
+        <button id="save-btn" class="icon-action save-action" disabled title="Save changes" aria-label="Save changes">
+          <svg viewBox="0 0 24 24"><path d="M5 4h12l3 3v13H4V4h1Z"/><path d="M8 4v6h8V4M8 20v-7h8v7"/></svg>
+          <span>Save</span>
+          <i id="dirty-dot"></i>
+        </button>
+        <button id="settings-btn" class="icon-action" title="Reader settings" aria-label="Reader settings">
+          <svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1-.1 1.8Z"/></svg>
+        </button>
+        <button id="edit-btn" class="primary-action" disabled><span class="code-glyph">&lt;/&gt;</span><span>Edit XHTML</span></button>
+      </div>
+    </header>
+
+    <main id="workspace">
+      <section id="welcome" class="welcome-state">
+        <div class="welcome-orbit orbit-one"></div><div class="welcome-orbit orbit-two"></div>
+        <div class="welcome-card">
+          <div class="book-illustration"><div class="book-cover"><div class="cover-line"></div><div class="cover-title">A STORY<br/>WORTH<br/>SAVING</div><div class="cover-mark">✦</div></div><div class="book-shadow"></div></div>
+          <div class="eyebrow">A reader, with an editor inside</div>
+          <h1>Get lost in the<br/><em>right</em> kind of story.</h1>
+          <p>Read your EPUBs in a calm, focused space. Spot a typo? Open the source XHTML, fix it, and return to the same passage.</p>
+          <button id="open-first" class="open-book-btn"><span>＋</span> Open an EPUB</button>
+          <div class="welcome-foot"><span class="status-pip"></span> Your books stay on your device</div>
+        </div>
+      </section>
+
+      <section id="reader-view" class="reader-view hidden">
+        <div class="chapter-strip">
+          <button id="chapter-menu-btn" class="chapter-select" aria-label="Choose chapter"><span id="chapter-label">Chapter</span><span class="chevron">⌄</span></button>
+          <div id="chapter-menu" class="chapter-menu hidden"></div>
+          <div class="reader-hint">TWO-FINGER GESTURE · EDIT XHTML</div>
+        </div>
+        <div class="reading-stage">
+          <iframe id="chapter-frame" title="EPUB chapter" scrolling="yes" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
+          <div id="chapter-loading" class="chapter-loading hidden"><div class="spinner"></div><span>Opening chapter</span></div>
+        </div>
+        <footer class="reader-footer">
+          <button id="prev-chapter" class="nav-chapter" disabled><span>←</span><small>Previous</small></button>
+          <div class="progress-wrap"><div class="progress-meta"><span id="progress-chapter">Chapter 1</span><span id="progress-percent">0%</span></div><div class="progress-track"><div id="progress-fill"></div></div></div>
+          <button id="next-chapter" class="nav-chapter"><small>Next</small><span>→</span></button>
+        </footer>
+      </section>
+
+      <section id="editor-view" class="editor-view hidden">
+        <div class="editor-filebar">
+          <div class="editor-file-label"><span class="file-dot"></span><span id="editor-file-name">chapter.xhtml</span><span class="file-tag">EPUB SOURCE</span></div>
+          <label class="file-picker-label" for="source-file-select">Open file</label>
+          <select id="source-file-select" aria-label="Choose XHTML file"></select>
+        </div>
+        <div class="editor-toolbar">
+          <div class="editor-tools-left">
+            <button id="undo-btn" class="tool-btn" title="Undo">↶ <span>Undo</span></button>
+            <button id="redo-btn" class="tool-btn" title="Redo">↷ <span>Redo</span></button>
+            <span class="tool-divider"></span>
+            <input id="find-input" class="find-input" type="search" placeholder="Find in source…" autocomplete="off" />
+            <button id="find-btn" class="tool-btn find-go">Find</button>
+          </div>
+          <div class="editor-tools-right"><span id="editor-status">No unsaved edits</span><button id="update-reader-btn" class="update-btn" disabled>Update reader <span>↗</span></button></div>
+        </div>
+        <div class="code-area"><textarea id="source-editor" spellcheck="false"></textarea></div>
+        <div class="editor-footnote"><span>HTML / XML · UTF-8</span><span><kbd>Ctrl</kbd> + <kbd>F</kbd> Find <i></i> <kbd>Ctrl</kbd> + <kbd>Z</kbd> Undo</span></div>
+      </section>
+    </main>
+
+    <div id="settings-backdrop" class="backdrop hidden"></div>
+    <aside id="settings-panel" class="settings-panel hidden">
+      <div class="panel-heading"><div><div class="eyebrow">PERSONALISE</div><h2>Reading settings</h2></div><button class="close-btn" id="settings-close">×</button></div>
+      <div class="setting-group"><label>Text size <strong id="font-size-value">19 px</strong></label><input id="font-size" type="range" min="15" max="30" value="19" /></div>
+      <div class="setting-group"><label>Reading theme</label><div class="theme-choices"><button class="theme-choice active" data-theme="paper"><span class="swatch swatch-paper"></span><small>Paper</small></button><button class="theme-choice" data-theme="warm"><span class="swatch swatch-warm"></span><small>Warm</small></button><button class="theme-choice" data-theme="night"><span class="swatch swatch-night"></span><small>Night</small></button></div></div>
+      <div class="setting-group"><label>Reading width</label><div class="segmented" id="width-setting"><button data-width="narrow">Narrow</button><button data-width="normal" class="active">Normal</button><button data-width="wide">Wide</button></div></div>
+      <div class="setting-group"><label>Reader ↔ HTML editor shortcut</label><select id="gesture-setting" class="setting-select"><option value="both">Two-finger double tap or swipe left</option><option value="double">Two-finger double tap</option><option value="swipe">Two-finger swipe left</option><option value="off">Off</option></select><p class="setting-note">The Edit XHTML button is always available. Gestures work in either view.</p></div>
+      <div class="setting-group"><label>Book information</label><div id="book-details" class="book-details">No book open</div></div>
+      <div class="settings-bottom"><span class="status-pip"></span> Private by design · Files stay local</div>
+    </aside>
+
+    <div id="save-backdrop" class="backdrop hidden"></div>
+    <div id="save-sheet" class="save-sheet hidden">
+      <div class="sheet-grab"></div><div class="eyebrow">SAVE YOUR CHANGES</div><h3>Keep your corrections?</h3><p>Only actual changes enable saving. Your original EPUB is left untouched until you choose an action.</p>
+      <button id="overwrite-btn" class="save-choice"><span class="choice-icon">↻</span><span><strong>Save</strong><small>Overwrite the currently opened EPUB</small></span><span class="choice-arrow">›</span></button>
+      <button id="saveas-btn" class="save-choice"><span class="choice-icon">＋</span><span><strong>Save As…</strong><small>Create a separate edited EPUB file</small></span><span class="choice-arrow">›</span></button>
+      <button id="save-cancel" class="cancel-choice">Cancel</button>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script src="/app/vendor/codemirror/codemirror.js"></script>
+  <script src="/app/vendor/codemirror/mode/xml/xml.js"></script>
+  <script src="/app/vendor/codemirror/mode/javascript/javascript.js"></script>
+  <script src="/app/vendor/codemirror/mode/css/css.js"></script>
+  <script src="/app/vendor/codemirror/mode/htmlmixed/htmlmixed.js"></script>
+  <script src="/app/vendor/codemirror/addon/edit/closebrackets.js"></script>
+  <script src="/app/vendor/codemirror/addon/edit/closetag.js"></script>
+  <script src="/app/vendor/codemirror/addon/edit/matchbrackets.js"></script>
+  <script src="/app/vendor/codemirror/addon/selection/active-line.js"></script>
+  <script src="/app/vendor/codemirror/addon/search/searchcursor.js"></script>
+  <script src="/app/vendor/codemirror/addon/search/search.js"></script>
+  <script src="/app/app.js"></script>
+</body>
+</html>
